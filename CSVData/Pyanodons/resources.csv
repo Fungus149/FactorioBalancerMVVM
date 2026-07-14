@@ -1,0 +1,64 @@
+resourceEntity,resourceCategory,productType,productName,amount
+"crude oil","basic-fluid","fluid","crude oil",10
+"natural gas mk01","natural-gas","fluid","raw gas",100
+"natural gas mk02","natural-gas","fluid","raw gas",100
+"natural gas mk03","natural-gas","fluid","raw gas",100
+"natural gas mk04","natural-gas","fluid","raw gas",100
+"coal","basic-solid","item","coal",1
+"borax","borax","item","raw borax",1
+"nexelit rock","nexelit-rock","item","nexelit ore",1
+"ore nexelit","ore-nexelit","item","nexelit ore",1
+"sulfur patch","sulfur-patch","item","sulfur",1
+"molybdenum ore","molybdenum","item","molybdenum ore",1
+"regolites","regolite","item","regolite rock",1
+"volcanic pipe","volcanic-pipe","item","kimberlite rock",1
+"ore bioreserve","ore-bioreserve","item","native flora",1
+"ralesia flowers","ralesia-flowers","item","ralesia",1
+"rennea flowers","rennea-flowers","item","rennea",1
+"yotoi tree","yotoi-tree","item","yotoi",1
+"yotoi tree fruit","yotoi-tree-fruit","item","yotoi fruit",1
+"tuuphra tuber","tuuphra-tuber","item","tuuphra",1
+"grod flower","grod-flower","item","grod",1
+"kicalk tree","kicalk-tree","item","kicalk",1
+"arum","arum","item","cadaveric arum",1
+"mova","mova","item","mova",1
+"phosphate rock","phosphate","item","phosphate rock",1
+"phosphate rock 02","phosphate-rock-02","item","phosphate rock",1
+"oil sand","oil-sand","item","oil sand",1
+"coal rock","coal-rock","item","raw coal",2
+"raw coal","basic-solid","item","raw coal",1
+"copper rock","copper-rock","item","copper ore",1
+"copper ore","basic-solid","item","copper ore",1
+"iron rock","iron-rock","item","iron ore",1
+"iron ore","basic-solid","item","iron ore",1
+"uranium rock","uranium-rock","item","uranium ore",1
+"uranium ore","uranium","item","uranium ore",1
+"antimonium","antimonium","item","antimonium ore",1
+"niobium","niobium","item","niobium ore",1
+"rare earth bolide","rare-earth","item","rare earth ore",1
+"ree","ree","item","rare earth ore",1
+"aluminium rock","aluminium-rock","item","ore aluminium",1
+"chromium rock","chromium-rock","item","ore chromium",1
+"lead rock","lead-rock","item","ore lead",1
+"nickel rock","nickel-rock","item","ore nickel",1
+"ore aluminium","basic-with-fluid","item","ore aluminium",1
+"ore chromium","basic-with-fluid","item","ore chromium",1
+"ore lead","basic-with-fluid","item","ore lead",1
+"ore nickel","basic-with-fluid","item","ore nickel",1
+"ore quartz","borax","item","ore quartz",1
+"ore tin","basic-with-fluid","item","ore tin",1
+"ore titanium","basic-with-fluid","item","ore titanium",1
+"ore zinc","basic-with-fluid","item","ore zinc",1
+"quartz rock","quartz-rock","item","ore quartz",1
+"salt rock","salt-rock","item","salt",1
+"tin rock","tin-rock","item","ore tin",1
+"titanium rock","titanium-rock","item","ore titanium",1
+"zinc rock","zinc-rock","item","ore zinc",1
+"geothermal crack","geothermal-crack","fluid","geothermal water",100
+"oil mk01","oil-derrick","fluid","crude oil",100
+"oil mk02","oil-derrick","fluid","crude oil",100
+"oil mk03","oil-derrick","fluid","crude oil",100
+"oil mk04","oil-derrick","fluid","crude oil",100
+"tar patch","tar-patch","fluid","tar",100
+"stone","basic-solid","item","stone",1
+"stone","basic-solid","item","kerogen",1

@@ -1,25 +1,18 @@
 import dearpygui.dearpygui as dpg
-from typing import Callable
 
 from Algorithms.AlgorithmsMain import Algorithms
-mainAlgorithms:Algorithms = Algorithms()
-
+from Database.Repository import Repository
 
 class Viewmodel:
+    def __init__(self, repo: Repository) -> None:
+        self.mainAlgorithms: Algorithms = Algorithms(repo)
 
-    # _onResultChanged: list[Callable[[],None]]
-
-    # def BindResultChanged(self, callback: Callable[[],None]) -> None:
-    #         self._onResultChanged.append(callback)
-
-    # def NotifyResultChanged(self) -> None:
-    #     for call in self._onResultChanged:
-    #         call()
-    def ReadModData(self,modName) -> None:
-        mainAlgorithms.ReadModData(modName)
+    def LoadModData(self, modName: str, isForcedRefresh: bool = False) -> None:
+        self.mainAlgorithms.LoadModData(modName, isForcedRefresh)
 
     def GetItemsNames(self) -> list[str]:
-        return mainAlgorithms.GetProductsNames()
+        names: list[str] = self.mainAlgorithms.productsNames
+        return [name.replace('-',' ') for name in names]
         
     def Resize(self) -> None:
         pos: list[int] = dpg.get_item_pos("searchBar")
@@ -29,34 +22,31 @@ class Viewmodel:
         self.Resize()
         dpg.show_item("searchSuggestions")
 
-    def OnSearchSuggestionsSelect(self, _, app_data: str):
-        mainAlgorithms.FindItemByName(app_data)
-        dpg.set_item_user_data("menuBar",processData)
-        ProcessFrame.Refresh()
+    def SelectItem(self, app_data: str) -> int:
         dpg.hide_item("searchSuggestions")
+        return self.mainAlgorithms.GetItemByName(app_data)
 
     def OnSearchSuggestionsRefresh(self, _, app_data: str) -> None:
-        if app_data != None:
-            dpg.configure_item("searchSuggestions",items=filteredProducts)
-        filteredProducts: list[str] = list(filter(lambda product: dpg.get_value("searchBar") in product,productsList))
-    #     dpg.configure_item("searchSuggestions",items=filteredProducts)
+        filteredProducts: list[str] = self.mainAlgorithms.GetFilteredNames(app_data)
+        filteredProducts = [product for product in filteredProducts]
+        dpg.configure_item("searchSuggestions",items = filteredProducts)
 
-    def SliderSnapToTen(self, sender, app_data):
-        snapped:int = round(app_data / 60) * 60
+    def SliderSnapToTen(self, sender, app_data) -> None:
+        snapped: int = round(app_data / 60) * 60
         dpg.set_value(sender, snapped)
 
-    def OnButtonShift(self, increase:bool):
-        if(not increase and dpg.get_value("rateSlider") <= 0):
-            return
-        shifted:int = dpg.get_value("rateSlider") + 60 if(increase) else dpg.get_value("rateSlider") - 60
-        dpg.set_value("rateSlider",shifted)
+    def OnButtonShift(self, increase:bool) -> None:
+        value: int = dpg.get_value("rateSlider")
+        if(increase and value > 0):
+            shifted: int = value + 60 if(increase) else value - 60
+            dpg.set_value("rateSlider",shifted)
 
-    # def FindIngredients(processData: pd.DataFrame):
-    #     ingredients: list[str]
-    #     ingredientsMessage: str
 
-    #     ingredientsMessage = "Required ingredients:\n"
-    #     ingredients = processData["ingredients"].values[0].split(';')
-    #     for ingredient in ingredients:
-    #         ingredientsMessage += ingredient + ",\n"
-    #     dpg.configure_item("out1", default_value=ingredientsMessage)
+    # _onResultChanged: list[Callable[[],None]]
+
+    # def BindResultChanged(self, callback: Callable[[],None]) -> None:
+    #         self._onResultChanged.append(callback)
+
+    # def NotifyResultChanged(self) -> None:
+    #     for call in self._onResultChanged:
+    #         call()

@@ -1,24 +1,35 @@
-import pandas as pd
+import os
 
-from Models.Data import ModData
-from Models.Objects import Item
-
-from Factories.FactoryMain import Factory
-mainFactory:Factory = Factory()
+from Database.Repository import Repository
+from Database.DatabaseBuilder import DatabaseBuilder
 
 class Algorithms:
-    data:ModData = ModData(pd.DataFrame()," ")
+    def __init__(self, repo: Repository):
+        self.repo: Repository = repo
+        self.dbBuilder: DatabaseBuilder = DatabaseBuilder()
+        self.productsNames: list[str] = []
 
-    def ReadModData(self,modName) -> None:
-        self.data = mainFactory.CreateDataframe(modName)
+    def LoadModData(self, modName: str, isForcedRefresh: bool) -> None:
+        dbPath: str = f'Database/{modName}.db'
+        csvDir: str = f'CSVData/{modName}'
+        if not os.path.exists(csvDir):
+            print(f'there is no file: {csvDir}')
+            return
+        if not os.path.exists(dbPath) or isForcedRefresh:
+            self.dbBuilder.Build(csvDir,dbPath)
+        self.repo.LoadDatabase(dbPath)
+        
+        self.productsNames = self.repo.GetAllItemNames()
 
-    def GetProductsNames(self) -> list[str]:
-        productsList:list[str] = self.data.df["products"].str.replace("-"," ").str.split(';').explode(ignore_index=True).astype(str).tolist()
-        productsList = list(set(productsList))
-        return sorted(productsList)
+    def GetItemByName(self, name) -> int:
+        itemID = self.repo.GetItemByName(name)
+        return itemID
+    
+    def GetFilteredNames(self, chars):
+        return [product for product in self.productsNames if chars.lower() in product.lower()]
+    
 
-    def FindItemByName(self, name:str) -> Item:
-        name = name.replace(", ",";").replace(" ","-")
-        return mainFactory.CreateItem(name,self.data.df)
+
+
 
         
