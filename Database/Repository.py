@@ -18,6 +18,30 @@ class Repository:
                 (name,)
             ).fetchone()[0]
         return itemID
+    
+    def GetRecipeByID(self, id: int) -> str:
+        cur = self.connection.cursor()
+        recipeName: str = cur.execute(
+                """
+                SELECT name
+                FROM Recipes
+                WHERE id = ?
+                """, 
+                (id,)
+            ).fetchone()[0]
+        return recipeName
+    
+    def GetItemByID(self, id: int) -> str:
+        cur = self.connection.cursor()
+        itemName: str = cur.execute(
+                """
+                SELECT name
+                FROM Items
+                WHERE id = ?
+                """, 
+                (id,)
+            ).fetchone()[0]
+        return itemName
 
     def GetRecipesOfItem(self, itemID: int) -> list[int]:
         cur = self.connection.cursor()

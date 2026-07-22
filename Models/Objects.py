@@ -1,4 +1,3 @@
-
 class ProcessNode:
     def __init__(
             self,
@@ -8,7 +7,8 @@ class ProcessNode:
             isRaw: bool, 
             recipesIDs: list[int], 
             recipesNames: list[str], 
-            children: list[ProcessNode] = []
+            defaultRecipeName: str = "raw",
+            children: list[ProcessNode] | None = None,
         ) -> None:
 
         self.itemID: int = itemID
@@ -19,22 +19,43 @@ class ProcessNode:
         self.recipesIDs: list[int] = recipesIDs
         self.recipesNames: list[str] = recipesNames
 
+        self.defaultRecipeName: str = defaultRecipeName
+
+        self.x: int
+        self.y: int
+        
+        if children is None:
+            children = []
         self.children: list[ProcessNode] = children
 
         self.amountPerMinute: float
 
-    def AppendBranch(self, child: ProcessNode) -> None:
-        self.children.append(child)
-
 class SearchNode:
-    def __init__(self,rootRecipe: int | None, recipeID: int, child: list[SearchNode] = []) -> None:
-        self.rootRecipe: int | None= rootRecipe
+    def __init__(self, recipeID: int, productID: int, parent: SearchNode | None = None, itemsViewed: set[int] | None = None) -> None:
         self.recipeID: int = recipeID
-        self.children: list[SearchNode] = child
+        self.productID: int = productID
+        self.parent: SearchNode | None = parent
+        self.ingredients: list[int] = []
+        if itemsViewed is None:
+            itemsViewed = set()
+        itemsTEMP = itemsViewed.copy()
+        itemsTEMP.add(productID)
+        self.itemsViewed: set[int] = itemsTEMP
 
-    def AppendBranch(self, child: SearchNode) -> None:
-        self.children.append(child)
-
+    def __str__(self) -> str:
+        return str(self.recipeID)
+    
+    # def Build(self, repo: Repository, raw: dict[int,int], branches: deque[SearchNode]) -> tuple[SearchNode, list[int], int]:
+    #         for ingredientID in repo.GetIngredientsOfRecipe(self.recipeID):
+    #             if (
+    #                 not repo.GetItemParams(ingredientID)[2] 
+    #                 and ingredientID not in raw 
+    #                 and ingredientID not in self.itemsViewed
+    #                 ):
+    #                 self.ingredients.append(ingredientID)
+    #                 for recipeID in repo.GetRecipesOfItem(ingredientID):
+    #                     branches.append(SearchNode(recipeID, ingredientID, self, self.itemsViewed))
+    #         return tuple([self, raw, branches])
 
 # @dataclass
 # class Recipe:
