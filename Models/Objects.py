@@ -28,7 +28,7 @@ class ProcessNode:
             children = []
         self.children: list[ProcessNode] = children
 
-        self.amountPerMinute: float
+        self.QuantityDisplay: int
 
 class SearchNode:
     def __init__(self, recipeID: int, productID: int, parent: SearchNode | None = None, itemsViewed: set[int] | None = None) -> None:

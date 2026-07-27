@@ -28,7 +28,7 @@ class Algorithms:
     def CreateNode(self,itemID: int) -> ProcessNode:
         itemParams: tuple[str,bool,bool] = self.repo.GetItemParams(itemID)
         recipesIDs: list[int] = self.repo.GetRecipesOfItem(itemID) 
-        recipesNames: list[str] = [self.repo.GetRecipesParams(id)[0] for id in recipesIDs]
+        recipesNames: list[str] = [self.repo.GetRecipeParams(id)[0] for id in recipesIDs]
         node: ProcessNode = ProcessNode(
             itemID,
             itemParams[0],
@@ -39,10 +39,18 @@ class Algorithms:
         ) 
         return node
     
-    def FindDefaultRecipe(self,itemID: int) -> dict[int,int | None]:
+    def FindDefaultRecipe(self,itemID: int, forcedRecipe: int | None = None) -> dict[int,int | None]:
         #  V9
-        branches: deque[SearchNode] = deque()
-        branches.extend([SearchNode(id, itemID) for id in self.repo.GetRecipesOfItem(itemID)])
+        branches: deque[SearchNode] = deque()        
+        if forcedRecipe == None:
+            branches.extend([SearchNode(id, itemID) for id in self.repo.GetRecipesOfItem(itemID)])
+        elif forcedRecipe == 0:
+            self.rawRecipeDataCashe[itemID] = None
+            return self.rawRecipeDataCashe
+        else:
+            branches.append(SearchNode(forcedRecipe,itemID))
+            self.rawRecipeDataCashe[itemID] = forcedRecipe
+
 
         while True:
             recipeNode: SearchNode = branches.popleft()
@@ -76,9 +84,14 @@ class Algorithms:
                 ]
                 recipeNode = recipeNode.parent
 
-    def UpdateRawRecipeDataCashe(self, id:int) -> None:
+    def UpdateRawRecipeDataCashe(self, productID: int) -> None:
         if id not in self.rawRecipeDataCashe:
-            self.rawRecipeDataCashe.update(self.FindDefaultRecipe(id))
+            self.rawRecipeDataCashe.update(self.FindDefaultRecipe(productID))
+
+    def CheckRawRecipeDataCashe(self, productID: int) -> int | None:
+        if id not in self.rawRecipeDataCashe:
+            self.rawRecipeDataCashe.update(self.FindDefaultRecipe(productID))
+        return self.rawRecipeDataCashe[productID]
 
     def CheckItemRawCashe(self, id:int) -> bool:
         if id not in self.itemRawCashe:
@@ -104,13 +117,30 @@ class Algorithms:
                     return True
         return False
 
-    def DebugFindDefaultRecipe(self,itemID: int) -> dict[int,int]: # Debuging version
+    def GetRawRecipe(self, productID: int) -> int | None:
+        if productID not in self.rawRecipeDataCashe:
+            return None
+        return self.rawRecipeDataCashe[productID]
+
+    def FindRecipeByName(self, recipeName: str) -> int:
+        if recipeName == "raw":
+            forcedRecipeID = 0
+        else:
+            forcedRecipeID = self.repo.GetRecipeByName(recipeName)
+        return forcedRecipeID
+
+    def DebugFindDefaultRecipe(self,itemID: int, forcedRecipe: int | None = None) -> dict[int,int]: # Debuging version
         #  V9
         raw: dict[int,int] = {}
         print(f'Searching for {self.repo.GetItemByID(itemID)}')
         branches: deque[SearchNode] = deque()
-        branches.extend([SearchNode(id, itemID) for id in self.repo.GetRecipesOfItem(itemID)])
-        
+        if forcedRecipe == None:
+            branches.extend([SearchNode(id, itemID) for id in self.repo.GetRecipesOfItem(itemID)])
+        elif forcedRecipe == 0:
+            pass
+        else:
+            branches.append(SearchNode(forcedRecipe,itemID))
+
         while True:
             print(len(branches))
             recipeNode: SearchNode = branches.popleft()
@@ -156,6 +186,3 @@ class Algorithms:
             
             print(f'{[self.repo.GetItemByID(id) for id in raw]}')
             input()
-
-    
-    

@@ -18,6 +18,18 @@ class Repository:
                 (name,)
             ).fetchone()[0]
         return itemID
+
+    def GetRecipeByName(self, name: str) -> int:
+            cur = self.connection.cursor()
+            recipeID: int = cur.execute(
+                    """
+                    SELECT id
+                    FROM Recipes
+                    WHERE name = ?
+                    """, 
+                    (name,)
+                ).fetchone()[0]
+            return recipeID
     
     def GetRecipeByID(self, id: int) -> str:
         cur = self.connection.cursor()
@@ -101,7 +113,7 @@ class Repository:
             ).fetchone()
         return itemParams
     
-    def GetRecipesParams(self, recipeID: int) -> tuple[str,str,float]:
+    def GetRecipeParams(self, recipeID: int) -> tuple[str,str,float]:
         cur = self.connection.cursor()
         recipeParams: tuple[str,str,float] = cur.execute(
                 """
@@ -112,3 +124,41 @@ class Repository:
                 (recipeID,)
             ).fetchone()
         return recipeParams
+
+    def GetProductParams(self, recipeID: int, itemID: int) -> tuple[float,float]:
+        cur = self.connection.cursor()
+        productParams: tuple[float,float] = cur.execute(
+                """
+                SELECT average_amount, probabilities
+                FROM RecipeProducts
+                WHERE recipe_id = ? AND item_id = ?
+                """,
+                (recipeID, itemID,)
+            ).fetchone()
+        return productParams
+
+    def GetIngredientQuantity(self, recipeID: int, itemID: int) -> float:
+        cur = self.connection.cursor()
+        quantity: float = cur.execute(
+                """
+                SELECT amount
+                FROM RecipeIngredients
+                WHERE recipe_id = ? AND item_id = ?
+                """,
+                (recipeID, itemID,)
+            ).fetchone()[0]
+        return quantity
+
+    # def GetIngredientsParams(self, recipeID: int) -> tuple[str,str,float]:
+    #     cur = self.connection.cursor()
+    #     recipeParams: tuple[str,str,float] = cur.execute(
+    #             """
+    #             SELECT name, category, energy
+    #             FROM Recipes
+    #             WHERE id = ?
+    #             """,
+    #             (recipeID,)
+    #         ).fetchone()
+    #     return recipeParams
+
+    

@@ -1,14 +1,19 @@
 import dearpygui.dearpygui as dpg
 
-from Viewmodels.ViewmodelMain import Viewmodel
 from View.ViewProcess import View as ProcessView
+from View.ViewSuggestions import View as SuggestionsView
+from Viewmodels.ViewmodelMain import Viewmodel as MainViewmodel
+from Viewmodels.ViewmodelProcess import Viewmodel as ProcViewmodel
 from Database.Repository import Repository
 
 class View:
     def __init__(self) -> None:
-        self.repo: Repository = Repository()
-        self.viewmodel: Viewmodel = Viewmodel(self.repo)
-        self.processView: ProcessView = ProcessView(self.repo)
+        repo: Repository = Repository()
+        procViewmodel: ProcViewmodel = ProcViewmodel(repo)
+
+        self.processView: ProcessView = ProcessView(procViewmodel)
+        self.viewmodel: MainViewmodel = MainViewmodel(repo, procViewmodel)
+        self.suggestionsView: SuggestionsView = SuggestionsView(self.viewmodel, procViewmodel)
 
     def OnSearchSuggestionSelected(self, _, app_data: str):
         rootID: int = self.viewmodel.SelectItem(app_data)
@@ -20,7 +25,7 @@ class View:
         dpg.create_context()
         dpg.create_viewport(title = "Factorio Balancer")
 
-        with dpg.window(tag = "root",label = "Root"):
+        with dpg.window(tag = "root",label = "Root", no_scrollbar = True):
             with dpg.table(header_row=False):
                 dpg.add_table_column(width_fixed=True)
                 dpg.add_table_column(width_stretch=True)
@@ -41,25 +46,14 @@ class View:
                         tag="searchBar",
                         hint="Search for product...", 
                         callback=self.viewmodel.OnSearchSuggestionsRefresh, 
-                        auto_select_all=True,width=400
+                        auto_select_all=True,width=400,
+                        track_offset = 0.0
                     )
                     with dpg.item_handler_registry(tag="searchbarHandler"):
-                        dpg.add_item_clicked_handler(callback=self.viewmodel.OnSearchbarClick)
+                        dpg.add_item_clicked_handler(callback=self.suggestionsView.OnSearchBarClick)
                     dpg.bind_item_handler_registry("searchBar", "searchbarHandler")
                 # with dpg.table_row
             # with dpg.table
-
-            pos: list[int] = dpg.get_item_pos("searchbarHandler")
-
-            dpg.add_listbox(
-                items=self.viewmodel.GetItemsNames(),
-                tag="searchSuggestions",
-                callback=self.OnSearchSuggestionSelected, 
-                width=dpg.get_item_configuration("searchBar")["width"],
-                num_items=10,
-                pos=(pos[0], pos[1] + 30),
-                show=False
-            )
 
             with dpg.table(header_row=False):
                 dpg.add_table_column(width_fixed=True,init_width_or_weight=20)
@@ -81,14 +75,9 @@ class View:
                         label=">",
                         callback = lambda*_:self.viewmodel.OnButtonShift(True)
                     )
-
-            dpg.add_spacer(tag = "placeholder",height=360)
-            # with dpg.table(tag ="displayFrame",header_row=False):
-            #     dpg.add_table_column(width_stretch=True)
-            #     dpg.add_table_column(width_stretch=True)
-            #     with dpg.table_row(height=240):
-            #         dpg.add_text(default_value="Required ingredients:\n",tag = "out1")
-            #         dpg.add_text(default_value="Required assemblers:\n",tag = "out2")
+                # with dpg.table_row():
+            # with dpg.table(header_row=False):
+        # with dpg.window(tag = "root",label = "Root", no_scrollbar = True):
 
         dpg.setup_dearpygui()
 
