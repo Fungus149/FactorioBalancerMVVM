@@ -2,25 +2,25 @@ import dearpygui.dearpygui as dpg
 
 from View.ViewProcess import View as ProcessView
 from View.ViewSuggestions import View as SuggestionsView
-from Viewmodels.ViewmodelMain import Viewmodel as MainViewmodel
-from Viewmodels.ViewmodelProcess import Viewmodel as ProcViewmodel
+from Presenters.PresenterMain import Presenter as MainPresenter
+from Presenters.PresenterProcess import Presenter as ProcPresenter
 from Database.Repository import Repository
 
 class View:
     def __init__(self) -> None:
         repo: Repository = Repository()
-        procViewmodel: ProcViewmodel = ProcViewmodel(repo)
+        procPresenter: ProcPresenter = ProcPresenter(repo)
 
-        self.processView: ProcessView = ProcessView(procViewmodel)
-        self.viewmodel: MainViewmodel = MainViewmodel(repo, procViewmodel)
-        self.suggestionsView: SuggestionsView = SuggestionsView(self.viewmodel, procViewmodel)
+        self.processView: ProcessView = ProcessView(procPresenter)
+        self.presenter: MainPresenter = MainPresenter(repo, procPresenter)
+        self.suggestionsView: SuggestionsView = SuggestionsView(self.presenter, procPresenter)
 
     def OnSearchSuggestionSelected(self, _, app_data: str):
-        rootID: int = self.viewmodel.SelectItem(app_data)
+        rootID: int = self.presenter.SelectItem(app_data)
         self.processView.Build(rootID)
 
     def Execute(self) -> None:
-        self.viewmodel.LoadModData("Pyanodons")
+        self.presenter.LoadModData("SpaceAge")
 
         dpg.create_context()
         dpg.create_viewport(title = "Factorio Balancer")
@@ -45,7 +45,7 @@ class View:
                     dpg.add_input_text(
                         tag="searchBar",
                         hint="Search for product...", 
-                        callback=self.viewmodel.OnSearchSuggestionsRefresh, 
+                        callback=self.presenter.OnSearchSuggestionsRefresh, 
                         auto_select_all=True,width=400,
                         track_offset = 0.0
                     )
@@ -62,18 +62,18 @@ class View:
                 with dpg.table_row():
                     dpg.add_button(
                         label="<",
-                        callback = lambda*_:self.viewmodel.OnButtonShift(False)
+                        callback = lambda*_:self.presenter.OnButtonShift(False)
                     )
                     dpg.add_slider_int(
                         label="rate",
                         tag="rateSlider",
                         max_value=3600,
-                        callback=self.viewmodel.SliderSnapToTen, 
+                        callback=self.presenter.SliderSnapToTen, 
                         width=-1
                     )
                     dpg.add_button(
                         label=">",
-                        callback = lambda*_:self.viewmodel.OnButtonShift(True)
+                        callback = lambda*_:self.presenter.OnButtonShift(True)
                     )
                 # with dpg.table_row():
             # with dpg.table(header_row=False):
@@ -86,7 +86,7 @@ class View:
         dpg.set_viewport_min_width(400)
         dpg.set_viewport_min_height(400)
         dpg.set_primary_window("root", True)
-        dpg.set_viewport_resize_callback(self.viewmodel.Resize)
+        dpg.set_viewport_resize_callback(self.presenter.Resize)
 
         dpg.start_dearpygui()
 

@@ -1,16 +1,16 @@
 import dearpygui.dearpygui as dpg
 
-from Viewmodels.ViewmodelMain import Viewmodel
-from Viewmodels.ViewmodelProcess import Viewmodel as ProcViewmodel
+from Presenters.PresenterMain import Presenter
+from Presenters.PresenterProcess import Presenter as ProcViewmodel
 from View.ViewProcess import View as ProcessView
 
 class View:
-    def __init__(self, viewmodel: Viewmodel, procViewmodel: ProcViewmodel) -> None:
-        self.viewmodel: Viewmodel = viewmodel
+    def __init__(self, viewmodel: Presenter, procViewmodel: ProcViewmodel) -> None:
+        self.presenter: Presenter = viewmodel
         self.processView: ProcessView = ProcessView(procViewmodel)
 
     def OnSearchSuggestionSelected(self, _, app_data: str) -> None:
-        rootID: int = self.viewmodel.SelectItem(app_data)
+        rootID: int = self.presenter.SelectItem(app_data)
         self.processView.Build(rootID)
 
     def CreateSuggestionsListbox(self) -> None:
@@ -19,7 +19,7 @@ class View:
         pos: list[int] = dpg.get_item_pos("searchbarHandler")
         dpg.add_listbox(
             parent="root",
-            items=self.viewmodel.GetItemsNames(),
+            items=self.presenter.GetItemsNames(),
             tag="searchSuggestions",
             callback=self.OnSearchSuggestionSelected, 
             width=dpg.get_item_configuration("searchBar")["width"],
@@ -29,4 +29,4 @@ class View:
         
     def OnSearchBarClick(self, _, app_data: str) -> None:
         self.CreateSuggestionsListbox()
-        self.viewmodel.Resize()
+        self.presenter.Resize()

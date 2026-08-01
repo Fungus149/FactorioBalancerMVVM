@@ -7,7 +7,7 @@ from Algorithms.AlgorithmsProcess import Algorithms as AProcess
 from Algorithms.AlgorithmsRates import Algorithms as ARates
 from Database.Repository import Repository
 
-class Viewmodel:
+class Presenter:
     def __init__(self, repo: Repository) -> None:
         self.processAlgorithms:AProcess = AProcess(repo)
         self.posAlgorithms: APos = APos()
@@ -84,11 +84,12 @@ class Viewmodel:
         recipeID: int | None = self.processAlgorithms.GetRawRecipe(root.itemID)
         if recipeID is not None:
             recipeParams: tuple[str, str, float] = self.ratesAlgorithms.GetRecipeParams(recipeID)
-            assemblers: int = self.ratesAlgorithms.CalculateAssemblers(finalQuantity, recipeParams)
             belts: int = self.ratesAlgorithms.CalculateBelts(finalQuantity)
+            assemblersQuantity: float = finalQuantity * self.ratesAlgorithms.CheckProductsPerRecipe(recipeID, root.itemID)
+            assemblers: int = self.ratesAlgorithms.CalculateAssemblers(assemblersQuantity, recipeParams)
             msg: str = self.ratesAlgorithms.MakeRecipeText(recipeParams, finalQuantity, assemblers, belts)
             dpg.set_value(root.QuantityDisplay, msg)
-            finalQuantity *= self.ratesAlgorithms.CheckProductsPerRecipe(recipeID, root.itemID)
+            finalQuantity = assemblersQuantity
             for child in root.children:
                 quantity = self.ratesAlgorithms.CalculateQuantity(child, finalQuantity, recipeID)
                 self.SetRate(child,quantity)
@@ -97,11 +98,12 @@ class Viewmodel:
         recipeID: int | None = self.processAlgorithms.GetRawRecipe(node.itemID)
         if recipeID is not None:
             recipeParams: tuple[str, str, float] = self.ratesAlgorithms.GetRecipeParams(recipeID)
-            desiredQuantity *= self.ratesAlgorithms.CheckProductsPerRecipe(recipeID, node.itemID)
-            assemblers: int = self.ratesAlgorithms.CalculateAssemblers(desiredQuantity, recipeParams)
+            assemblersQuantity: float = desiredQuantity * self.ratesAlgorithms.CheckProductsPerRecipe(recipeID, node.itemID)
+            assemblers: int = self.ratesAlgorithms.CalculateAssemblers(assemblersQuantity, recipeParams)
             belts: int = self.ratesAlgorithms.CalculateBelts(desiredQuantity)
             msg: str = self.ratesAlgorithms.MakeRecipeText(recipeParams, desiredQuantity, assemblers, belts)
             dpg.set_value(node.QuantityDisplay, msg)
+            desiredQuantity *= self.ratesAlgorithms.CheckProductsPerRecipe(recipeID, node.itemID)
             for child in node.children:
                 quantity = self.ratesAlgorithms.CalculateQuantity(child, desiredQuantity, recipeID)
                 self.SetRate(child,quantity)

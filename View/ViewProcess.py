@@ -2,18 +2,18 @@ import dearpygui.dearpygui as dpg
 
 from Models.Objects import ProcessNode
 
-from Viewmodels.ViewmodelProcess import Viewmodel
+from Presenters.PresenterProcess import Presenter
 
 class View:
-    def __init__(self, procViewmodel: Viewmodel) -> None:
-        self.viewmodel: Viewmodel = procViewmodel
+    def __init__(self, procViewmodel: Presenter) -> None:
+        self.presenter: Presenter = procViewmodel
 
     def Build(self, rootID: int) -> None:
         if dpg.does_item_exist("processWindow"):
             dpg.delete_item("processWindow")
 
-        tree: ProcessNode = self.viewmodel.BuildTree(rootID)
-        self.viewmodel.PositionTree(tree)
+        tree: ProcessNode = self.presenter.BuildTree(rootID)
+        self.presenter.PositionTree(tree)
 
         with dpg.child_window(
             parent="root",
@@ -22,15 +22,15 @@ class View:
             horizontal_scrollbar=True,
             height=dpg.get_viewport_height() - 114
         ):
-            width, height = self.viewmodel.FindGraphSize()
+            width, height = self.presenter.FindGraphSize()
             dpg.add_drawlist(
                 tag="processLines",
                 width=width,
                 height=height
             )
-            self.viewmodel.DrawConnections(tree)
+            self.presenter.DrawConnections(tree)
             self.DrawFromNode(tree)
-            self.viewmodel.SetRates(tree)
+            self.presenter.SetRates(tree)
         
     def DrawFromNode(self, node: ProcessNode, depth: int=0):
         with dpg.group(horizontal=True):
@@ -65,6 +65,6 @@ class View:
         dpg.configure_item("searchSuggestions")
 
     def OnRecipeChanged(self, sender, app_data):
-        rootID: int = self.viewmodel.OnRecipeChanged(sender, app_data)
+        rootID: int = self.presenter.OnRecipeChanged(sender, app_data)
         self.Build(rootID)
     

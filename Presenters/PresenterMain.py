@@ -1,10 +1,10 @@
 import dearpygui.dearpygui as dpg
 
-from Viewmodels.ViewmodelProcess import Viewmodel as ProcViewmodel
+from Presenters.PresenterProcess import Presenter as ProcViewmodel
 from Algorithms.AlgorithmsMain import Algorithms
 from Database.Repository import Repository
 
-class Viewmodel:
+class Presenter:
     def __init__(self, repo: Repository, procViewmodel: ProcViewmodel) -> None:
         self.mainAlgorithms: Algorithms = Algorithms(repo)
         self.procViewmodel: ProcViewmodel = procViewmodel
